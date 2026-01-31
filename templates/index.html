@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blockchain-based CCTV Verification</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        .block {
+            margin: 20px auto;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            width: 60%;
+            background-color: #1e1e1e;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .block p {
+            margin: 5px;
+            color: #bbb;
+        }
+        .hashes {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            border: none;
+            background-color: #333;
+            color: #fff;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #555;
+        }
+    </style>
+</head>
+<body>
+    <h2>Blockchain Data</h2>
+    <button onclick="fetchBlockchain()">View Blockchain</button>
+    <div id="blockchain"></div>
+
+    <script>
+        async function fetchBlockchain() {
+            try {
+                const response = await fetch("/blockchain");
+                const data = await response.json();
+                const blockchainDiv = document.getElementById("blockchain");
+
+                if (data.blockchain && Array.isArray(data.blockchain)) {
+                    blockchainDiv.innerHTML = data.blockchain.map((block) => `
+                        <div class="block">
+                            <p><strong>Block ${block.index}</strong></p>
+                            <p>Merkle Root: ${block.merkle_root}</p>
+                            <p>Hash: ${block.block_hash}</p>
+                            <p>Prev: ${block.prev_hash}</p>
+                            <p>Timestamp: ${block.timestamp}</p>
+                            <p class="hashes">Video Hashes: ${block.video_hashes.join("\n")}</p>
+                        </div>
+                    `).join("");
+                } else {
+                    blockchainDiv.innerHTML = "No blockchain data available.";
+                }
+            } catch (error) {
+                console.error("Error fetching blockchain:", error);
+            }
+        }
+
+        // Auto-refresh blockchain data every 5 seconds
+        // setInterval(fetchBlockchain, 5000);
+    </script>
+</body>
+</html>
